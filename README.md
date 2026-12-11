@@ -29,7 +29,7 @@ Open [tools/hypixel-player-response.html](tools/hypixel-player-response.html) in
 ## Setup
 
 1. Install Minecraft Forge 1.8.9 and OneConfig.
-2. In Hypixel, run `/api new` to generate your personal API key.
+2. In the Hypixel developer dashboard, create a "Development key." These expire every 3 days.
 3. Open OneConfig, find **Hypixel Atlas**, and enter the key in **Hypixel API key**. The key is stored locally in OneConfig's config file; do not share that file.
 4. Run `/hstats` in-game, enter a player name, and choose **LOOK UP**.
 
