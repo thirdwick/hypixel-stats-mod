@@ -1,0 +1,71 @@
+buildscript {
+    repositories {
+        mavenCentral()
+        maven {
+            name = 'forge'
+            url = 'https://maven.minecraftforge.net/'
+        }
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.1-SNAPSHOT'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle.forge'
+
+version = '1.0.0'
+group = "com.thirdwick.hypixelatlas"
+archivesBaseName = 'HypixelAtlas'
+
+sourceCompatibility = 1.8
+targetCompatibility = 1.8
+compileJava.options.encoding = 'UTF-8'
+compileTestJava.options.encoding = 'UTF-8'
+
+minecraft {
+    version = '1.8.9-11.15.1.2318-1.8.9'
+    runDir = 'run'
+    mappings = 'stable_22'
+    makeObfSourceJar = false
+}
+
+repositories {
+    maven {
+        url = 'https://repo.polyfrost.org/releases'
+    }
+}
+
+configurations {
+    shade
+}
+
+dependencies {
+    compileOnly 'cc.polyfrost:oneconfig-1.8.9-forge:0.2.2-alpha230'
+    shade 'cc.polyfrost:oneconfig-wrapper-launchwrapper:1.0.0-beta17'
+}
+
+jar {
+    from {
+        configurations.shade.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest.attributes(
+            'ModSide': 'CLIENT',
+            'ForceLoadAsMod': 'true',
+            'TweakOrder': '0',
+            'TweakClass': 'cc.polyfrost.oneconfig.loader.stage0.LaunchWrapperTweaker'
+    )
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'mcversion', project.minecraft.version
+
+    from(sourceSets.main.resources.srcDirs) {
+        include 'mcmod.info'
+        expand 'version': project.version, 'mcversion': project.minecraft.version
+    }
+    from(sourceSets.main.resources.srcDirs) {
+        exclude 'mcmod.info'
+    }
+}

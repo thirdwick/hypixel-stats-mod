@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hypixel Atlas - Player Response Viewer</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0c1421;
+      --panel: #121e2d;
+      --panel-raised: #1a2a3c;
+      --border: #2b3d50;
+      --text: #edf4fa;
+      --muted: #9aadc1;
+      --accent: #31d6ba;
+      --accent-dark: #133a3b;
+      --error: #ff9a9a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+      background: var(--background);
+      color: var(--text);
+      font: 15px/1.5 "Segoe UI", Arial, sans-serif;
+    }
+
+    h1, h2, p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 4px;
+      font-size: 25px;
+      letter-spacing: 0.02em;
+    }
+
+    h2 {
+      margin-bottom: 12px;
+      font-size: 17px;
+    }
+
+    .subtitle, .hint {
+      color: var(--muted);
+    }
+
+    .accent-line {
+      height: 4px;
+      margin: 0 0 24px;
+      border: 0;
+      background: var(--accent);
+    }
+
+    .panel {
+      margin-top: 18px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 11px;
+      border: 1px solid #53677c;
+      border-radius: 4px;
+      outline: none;
+      background: #080e17;
+      color: var(--text);
+      font: inherit;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px #31d6ba33;
+    }
+
+    .hint {
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .privacy {
+      margin: 18px 0;
+      padding: 12px 14px;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-dark);
+      color: #d7eee9;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button {
+      min-height: 40px;
+      padding: 8px 16px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: #1b8f82;
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      border-color: var(--border);
+      background: var(--panel-raised);
+      color: var(--text);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    #status {
+      min-height: 24px;
+      margin: 14px 0 0;
+      color: var(--muted);
+    }
+
+    #status[data-kind="error"] {
+      color: var(--error);
+    }
+
+    #status[data-kind="success"] {
+      color: var(--accent);
+    }
+
+    .response-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    #response {
+      min-height: 260px;
+      max-height: 65vh;
+      overflow: auto;
+      margin: 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: #080e17;
+      color: #d8e6f2;
+      font: 13px/1.55 Consolas, "Courier New", monospace;
+      white-space: pre;
+      tab-size: 2;
+    }
+
+    @media (max-width: 620px) {
+      body {
+        padding: 20px 12px 32px;
+      }
+
+      .fields {
+        grid-template-columns: 1fr;
+      }
+
+      .field.full {
+        grid-column: auto;
+      }
+
+      .panel {
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <hr class="accent-line">
+  <h1>Hypixel Atlas</h1>
+  <p class="subtitle">Player API response viewer</p>
+
+  <section class="panel" aria-labelledby="request-title">
+    <h2 id="request-title">Request a player profile</h2>
+    <form id="lookup-form">
+      <div class="fields">
+        <div class="field">
+          <label for="api-key">Hypixel API key</label>
+          <input id="api-key" type="password" autocomplete="off" spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label for="player-name">Minecraft username</label>
+          <input id="player-name" type="text" maxlength="16" autocomplete="off" spellcheck="false"
+                 placeholder="e.g. 32player">
+        </div>
+        <div class="field full">
+          <label for="player-uuid">UUID (optional)</label>
+          <input id="player-uuid" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="32 hexadecimal characters, with or without hyphens">
+          <p class="hint">A UUID bypasses username resolution. Enter a username or UUID.</p>
+        </div>
+      </div>
+      <p class="privacy">
+        The API key is sent only to Hypixel in an <code>API-Key</code> request header. This page
+        does not save it. If you enter a username without a UUID, only that public username is sent
+        to api.minetools.eu to resolve the UUID.
+      </p>
+      <div class="actions">
+        <button id="lookup-button" type="submit">LOOK UP</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="response-title">
+    <div class="response-heading">
+      <h2 id="response-title">Full API response</h2>
+      <div class="actions">
+        <button id="copy-button" class="secondary" type="button" disabled>Copy JSON</button>
+        <button id="download-button" class="secondary" type="button" disabled>Download JSON</button>
+      </div>
+    </div>
+    <pre id="response" aria-label="Hypixel player response">Your response will appear here.</pre>
+  </section>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var form = document.getElementById("lookup-form");
+      var keyInput = document.getElementById("api-key");
+      var nameInput = document.getElementById("player-name");
+      var uuidInput = document.getElementById("player-uuid");
+      var lookupButton = document.getElementById("lookup-button");
+      var copyButton = document.getElementById("copy-button");
+      var downloadButton = document.getElementById("download-button");
+      var status = document.getElementById("status");
+      var responseBox = document.getElementById("response");
+      var latestJson = "";
+      var latestName = "player";
+
+      function setStatus(message, kind) {
+        status.textContent = message;
+        status.setAttribute("data-kind", kind || "");
+      }
+
+      function parseBody(response) {
+        return response.text().then(function (text) {
+          if (!text) {
+            return null;
+          }
+          try {
+            return JSON.parse(text);
+          } catch (error) {
+            return { responseText: text };
+          }
+        });
+      }
+
+      function responseError(body, response) {
+        if (body && body.cause) {
+          return body.cause;
+        }
+        if (body && body.message) {
+          return body.message;
+        }
+        return "HTTP " + response.status + " " + response.statusText;
+      }
+
+      function uuidFromBody(body) {
+        if (body && typeof body.id === "string") {
+          return body.id.replace(/-/g, "");
+        }
+        if (body && body.data && body.data.player && typeof body.data.player.id === "string") {
+          return body.data.player.id.replace(/-/g, "");
+        }
+        return "";
+      }
+
+      function pretty(value) {
+        return JSON.stringify(value, null, 2);
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var key = keyInput.value.trim();
+        var playerName = nameInput.value.trim();
+        var uuid = uuidInput.value.trim().replace(/-/g, "");
+
+        if (!key) {
+          setStatus("Enter your Hypixel API key.", "error");
+          return;
+        }
+        if (!uuid && !/^[A-Za-z0-9_]{1,16}$/.test(playerName)) {
+          setStatus("Enter a valid Minecraft username or a UUID.", "error");
+          return;
+        }
+        if (uuid && !/^[0-9a-fA-F]{32}$/.test(uuid)) {
+          setStatus("The UUID must contain 32 hexadecimal characters.", "error");
+          return;
+        }
+
+        lookupButton.disabled = true;
+        copyButton.disabled = true;
+        downloadButton.disabled = true;
+        latestJson = "";
+        responseBox.textContent = "Request in progress...";
+
+        var resolveUuid;
+        if (uuid) {
+          resolveUuid = Promise.resolve(uuid);
+        } else {
+          setStatus("Resolving " + playerName + "...", "");
+          resolveUuid = fetch("https://api.minetools.eu/uuid/" + encodeURIComponent(playerName), {
+            method: "GET",
+            headers: { "Accept": "application/json" },
+            credentials: "omit",
+            cache: "no-store"
+          }).then(function (response) {
+            return parseBody(response).then(function (body) {
+              if (!response.ok) {
+                throw new Error("UUID lookup failed: " + responseError(body, response));
+              }
+              var resolved = uuidFromBody(body);
+              if (!resolved) {
+                throw new Error("UUID lookup returned no UUID. Try entering the UUID directly.");
+              }
+              return resolved;
+            });
+          });
+        }
+
+        resolveUuid.then(function (resolvedUuid) {
+          setStatus("Requesting Hypixel profile for UUID " + resolvedUuid + "...", "");
+          return fetch("https://api.hypixel.net/v2/player?uuid=" + encodeURIComponent(resolvedUuid), {
+            method: "GET",
+            headers: {
+              "Accept": "application/json",
+              "API-Key": key
+            },
+            credentials: "omit",
+            cache: "no-store"
+          }).then(function (response) {
+            return parseBody(response).then(function (body) {
+              if (body === null) {
+                throw new Error("Hypixel returned an empty response (HTTP " + response.status + ").");
+              }
+              latestJson = pretty(body);
+              responseBox.textContent = latestJson;
+              latestName = (body.player && body.player.displayname) || playerName || resolvedUuid;
+              copyButton.disabled = false;
+              downloadButton.disabled = false;
+              if (!response.ok || body.success === false) {
+                setStatus("Hypixel request failed: " + responseError(body, response)
+                  + ". The response is shown below.", "error");
+              } else if (!body.player) {
+                setStatus("The request succeeded, but Hypixel returned no player profile. The full response is shown below.", "error");
+              } else {
+                setStatus("Profile loaded. The full response is ready to copy or download.", "success");
+              }
+            });
+          });
+        }).catch(function (error) {
+          setStatus(error.message || "Request failed. Check the connection and try again.", "error");
+          if (!latestJson) {
+            responseBox.textContent = "No Hypixel response received.";
+          }
+        }).then(function () {
+          lookupButton.disabled = false;
+        });
+      });
+
+      copyButton.addEventListener("click", function () {
+        if (!latestJson) {
+          return;
+        }
+        var fallback = function () {
+          var temporary = document.createElement("textarea");
+          temporary.value = latestJson;
+          temporary.style.position = "fixed";
+          temporary.style.opacity = "0";
+          document.body.appendChild(temporary);
+          temporary.select();
+          var copied = document.execCommand("copy");
+          document.body.removeChild(temporary);
+          setStatus(copied ? "JSON copied to clipboard." : "Could not copy automatically. Select and copy the response text.", copied ? "success" : "error");
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(latestJson).then(function () {
+            setStatus("JSON copied to clipboard.", "success");
+          }).catch(fallback);
+        } else {
+          fallback();
+        }
+      });
+
+      downloadButton.addEventListener("click", function () {
+        if (!latestJson) {
+          return;
+        }
+        var blob = new Blob([latestJson], { type: "application/json;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = "hypixel-player-" + latestName.replace(/[^A-Za-z0-9_-]/g, "_") + ".json";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      });
+    }());
+  </script>
+</body>
+</html>

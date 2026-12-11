@@ -1,0 +1,18 @@
+[
+  {
+    "modid": "hypixelatlas",
+    "name": "Hypixel Atlas",
+    "description": "A polished, client-side Hypixel stats lookup with history, favorites, and OneConfig settings.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "",
+    "updateUrl": "",
+    "authorList": [
+      "Tarot"
+    ],
+    "credits": "",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]
