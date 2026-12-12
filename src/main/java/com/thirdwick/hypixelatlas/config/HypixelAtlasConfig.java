@@ -2,6 +2,7 @@ package com.thirdwick.hypixelatlas.config;
 
 import cc.polyfrost.oneconfig.config.Config;
 import cc.polyfrost.oneconfig.config.annotations.Button;
+import cc.polyfrost.oneconfig.config.annotations.Dropdown;
 import cc.polyfrost.oneconfig.config.annotations.KeyBind;
 import cc.polyfrost.oneconfig.config.annotations.Slider;
 import cc.polyfrost.oneconfig.config.annotations.Switch;
@@ -31,6 +32,17 @@ public class HypixelAtlasConfig extends Config {
 
     @KeyBind(name = "Open Atlas GUI", description = "Open the Hypixel Atlas player lookup window.", category = "Lookup")
     public OneKeyBind openAtlasKey = new OneKeyBind();
+
+    @KeyBind(name = "Lookup targeted player", description = "Hold this key while clicking a player to look them up.", category = "Target lookup")
+    public OneKeyBind lookupTargetKey = new OneKeyBind();
+
+    @Dropdown(name = "Target click button", options = {"Right click", "Left click"},
+            description = "Mouse button used while holding Lookup targeted player.", category = "Target lookup")
+    public static int targetClickButton = 0;
+
+    @Switch(name = "Lookup player on key tap", category = "Target lookup",
+            description = "Also look up the player you are aiming at when you tap and release the target keybind.")
+    public static boolean lookupTargetOnKeyPress = false;
 
     public HypixelAtlasConfig() {
         super(new Mod(HypixelAtlas.NAME, ModType.UTIL_QOL), HypixelAtlas.MOD_ID + ".json");

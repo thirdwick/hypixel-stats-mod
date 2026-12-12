@@ -11,6 +11,7 @@ A client-side Minecraft Forge 1.8.9 Hypixel stats lookup mod with OneConfig sett
 - The lookup screen shows current tablist players as quick-access buttons; profiles are only looked up when you click a name.
 - OneConfig includes an **OPEN ATLAS** button and a configurable **Open Atlas GUI**
   keybind, unbound by default.
+- OneConfig also lets you bind a blank-by-default target lookup key, choose left or right click, and optionally look up the player you are aiming at with a key press.
 - Separate General, BedWars, SkyWars, Duels, and More Modes tabs with compact, clickable stats.
 - BedWars, SkyWars, and Duels use compact performance tables that hide unplayed modes by default.
 - More Modes is marked **BETA** and provides a selectable grid, compact summary stats, and inferred mode/class tables when the API returns repeated metrics; remaining submode stats stay in compact groups.
